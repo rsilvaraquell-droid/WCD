@@ -181,7 +181,7 @@ const DIAS=['Qua 21/04','Qui 22/04','Sex 23/04','Sáb 24/04'];
 const DAYC=['var(--cyan)','var(--green)','var(--mag)','var(--yel)'];
 const S={
  tarefas:{t:'tarefa',f:[['titulo','Tarefa','text'],['resp','Responsável','person'],['area','Área','select',['Coordenação','Patrocínio','Comunicação','Programação','Polos e bairros','Voluntários','Estrutura','Financeiro','Congresso']],['prazo','Prazo','date'],['status','Situação','select',['A fazer','Fazendo','Feito']],['prio','Prioridade','select',['Alta','Média','Baixa']],['notas','Observações','textarea']]},
- parceiros:{t:'parceiro',f:[['nome','Nome','text'],['tipo','Tipo','select',['Patrocinador','Parceiro de programação','Apoio institucional','Permuta','Mídia']],['cota','Cota','select',['Institucional (R$ 10 mil)','Empresa parceira (R$ 2 mil)','Pequenos negócios (R$ 500)','Sem cota','A definir']],['valor','Valor (R$)','number'],['status','Situação','select',['A contatar','Em conversa','Proposta enviada','Fechado','Recusado']],['resp','Responsável','person'],['contato','Contato','text'],['contra','Contrapartida / papel no evento','textarea'],['notas','Observações','textarea']]},
+ parceiros:{t:'parceiro',f:[['nome','Nome','text'],['tipo','Tipo','select',['Patrocinador','Parceiro de programação','Apoio institucional','Permuta','Mídia']],['cota','Cota','select',['Institucional (R$ 10 mil)','Empresa parceira (R$ 2 mil)','Pequenos negócios (R$ 500)','Sem cota','A definir'],1],['valor','Valor (R$)','number',null,1],['status','Situação','select',['A contatar','Em conversa','Proposta enviada','Fechado','Recusado']],['resp','Responsável','person'],['contato','Contato','text'],['contra','Contrapartida / papel no evento','textarea'],['notas','Observações','textarea'],['notasfin','Observações financeiras (só você vê)','textarea',null,1]]},
  financeiro:{t:'lançamento',f:[['desc','Descrição','text'],['tipo','Tipo','select',['Receita','Despesa']],['cat','Categoria','select',['Patrocínio','Bancas da feira','Licença WCD','Estrutura e palco','Som e luz','Comunicação','Material','Transporte','Alimentação','Coleta e limpeza','Outros']],['valor','Valor (R$)','number'],['status','Situação','select',['Previsto','Confirmado','Pago/recebido']],['data','Data','date'],['notas','Observações','textarea']]},
  ideias:{t:'ideia',f:[['titulo','Ideia','text'],['desc','Descrição','textarea'],['autor','Quem sugeriu','person'],['cat','Categoria','select',['Programação','Polos e bairros','Comunicação','Parcerias','Experiência do público','Voluntários','Outros']],['status','Situação','select',['Nova','Em análise','Aprovada','Descartada']]]},
  programacao:{t:'atividade',f:[['titulo','Atividade','text'],['dia','Dia','select',DIAS],['hora','Horário','text'],['local','Local','text'],['resp','Responsável','person'],['notas','Observações','textarea']]},
@@ -189,7 +189,7 @@ const S={
  time:{t:'pessoa',f:[['nome','Nome','text'],['funcao','Função','text'],['area','Área','select',['Coordenação','Comunicação','Audiovisual','Som','Programação','Patrocínio','Voluntários','Apoio','A definir']],['contato','Contato','text'],['status','Situação','select',['Confirmado','A convidar','A definir']]]},
  config:{t:'evento',f:[['desc','Descrição do evento','textarea'],['meta','Meta de patrocínio (R$)','number'],['publico','Público estimado','number'],['d0','Quarta 21/04','text'],['d1','Quinta 22/04','text'],['d2','Sexta 23/04','text'],['d3','Sábado 24/04','text'],['obs','Observação da programação','text']]}
 };
-const D={};for(const k in S)D[k]=new Map();
+const D={};for(const k in S)D[k]=new Map();D.valores=new Map();const FIN=['cota','valor','notasfin'];
 let cfg={},db=null,ro=false;
 const st={people:'Todos',tq:'',pq:'',ptipo:'',ff:'Todos',if:'Todas'};
 const $=i=>document.getElementById(i);
@@ -198,7 +198,7 @@ const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',max
 const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data'};
-const all=k=>[...D[k].entries()].map(([id,v])=>({id,...v}));
+const all=k=>[...D[k].entries()].map(([id,v])=>k==='parceiros'?{id,...v,...(D.valores.get(id)||{})}:{id,...v});
 const note=t=>{const n=$('note');n.textContent=t||'';n.style.display=t?'block':'none'};
 
 /* ---------- views ---------- */
@@ -254,7 +254,7 @@ function rParceiros(){
  const f=p.filter(x=>(!st.ptipo||x.tipo===st.ptipo)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
  const sv=ss=>p.filter(x=>ss.includes(x.status)).reduce((a,x)=>a+(+x.valor||0),0);
  const meta=+cfg.meta||42000;
- $('p-kpis').innerHTML=[['Fechado',sv(['Fechado']),'var(--green)'],['Em negociação',sv(['Em conversa','Proposta enviada']),'var(--cyan)'],['A contatar',sv(['A contatar']),'var(--yel)'],['Meta',meta,'var(--ink)']].map(([l,v,c])=>`<div class="card kpi"><span>${l}</span><b style="color:${c}">${brl(v)}</b></div>`).join('');
+ $('p-kpis').innerHTML=!isAdmin?[['Fechados',p.filter(x=>x.status==='Fechado').length,'var(--green)'],['Em negociação',p.filter(x=>['Em conversa','Proposta enviada'].includes(x.status)).length,'var(--cyan)'],['A contatar',p.filter(x=>x.status==='A contatar').length,'var(--yel)'],['Total',p.length,'var(--ink)']].map(([l,v,c])=>`<div class="card kpi"><span>${l}</span><b style="color:${c}">${v}</b></div>`).join(''):[['Fechado',sv(['Fechado']),'var(--green)'],['Em negociação',sv(['Em conversa','Proposta enviada']),'var(--cyan)'],['A contatar',sv(['A contatar']),'var(--yel)'],['Meta',meta,'var(--ink)']].map(([l,v,c])=>`<div class="card kpi"><span>${l}</span><b style="color:${c}">${brl(v)}</b></div>`).join('');
  const cols=[['A contatar','var(--yel)'],['Em conversa','var(--cyan)'],['Proposta enviada','var(--mag)'],['Fechado','var(--green)'],['Recusado','var(--mute)']];
  $('p-board').innerHTML=cols.map(([c,col])=>{const it=f.filter(x=>(x.status||'A contatar')===c).sort((a,b)=>(+b.valor||0)-(+a.valor||0));const tot=it.reduce((a,x)=>a+(+x.valor||0),0);
   return `<div class="col"><header><span><i class="dot" style="background:${col}"></i>${c} · ${it.length}</span><span class="mute">${tot?brl(tot):''}</span></header>${it.map(x=>card('parceiros',x,`<div class="rowx"><h3>${esc(x.nome)}</h3>${+x.valor?`<b>${brl(x.valor)}</b>`:''}</div><div class="mute sm">${esc(x.tipo||'')}${x.resp?' · '+esc(x.resp):''}</div>${x.contra?`<div class="sm" style="margin-top:6px">${esc(x.contra)}</div>`:''}`)).join('')||'<div class="mute sm" style="padding:8px">Nenhum.</div>'}</div>`}).join('');
@@ -302,9 +302,9 @@ let cur=null,delArm=false;
 function people(){return [...new Set([...all('time').map(x=>x.nome),...all('tarefas').map(x=>x.resp)].filter(Boolean))].sort()}
 function openForm(k,id,preset){
  if(ro){note('Você está só visualizando: peça acesso de edição para mudar os dados.');return}
- cur={k,id};delArm=false;const v=id?(k==='config'?cfg:D[k].get(id))||{}:(preset||{});
+ cur={k,id};delArm=false;const v=id?(k==='config'?cfg:k==='parceiros'?all('parceiros').find(x=>x.id===id):D[k].get(id))||{}:(preset||{});
  const s=S[k];
- $('dlg').innerHTML=`<h2>${id?'Editar':'Nova'} ${s.t}</h2>`+s.f.map(([f,l,t,o])=>{const val=v[f]??'';const fid='fx-'+f;
+ $('dlg').innerHTML=`<h2>${id?'Editar':'Nova'} ${s.t}</h2>`+s.f.filter(x=>!x[4]||isAdmin).map(([f,l,t,o])=>{const val=v[f]??'';const fid='fx-'+f;
   if(t==='select')return `<label for="${fid}">${l}</label><select id="${fid}" name="${f}">${o.map(x=>`<option${x===val?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
   if(t==='textarea')return `<label for="${fid}">${l}</label><textarea id="${fid}" name="${f}">${esc(val)}</textarea>`;
   if(t==='person')return `<label for="${fid}">${l}</label><input id="${fid}" name="${f}" list="pl" value="${esc(val)}" autocomplete="off">`;
@@ -317,6 +317,8 @@ async function save(k,id,obj){
  if(!db){note('Sem conexão com o banco: as mudanças não foram salvas.');return false}
  try{
   const col=k==='config'?'config':k;id=k==='config'?'evento':(id||crypto.randomUUID());
+  if(col==='parceiros'){const fin={},pub={...obj};for(const f of FIN){if(f in pub){fin[f]=pub[f];delete pub[f]}}obj=pub;
+   if(isAdmin){const{error:e2}=await db.from('itens').upsert({colecao:'valores',id,dados:fin});if(e2)throw e2;put('valores',id,fin)}}
   const{error}=await db.from('itens').upsert({colecao:col,id,dados:obj});
   if(error)throw error;
   put(col,id,obj);return id;
@@ -328,15 +330,15 @@ async function autoReceita(pid,p){
  await save('financeiro',rid,{desc:'Patrocínio · '+p.nome,tipo:'Receita',cat:'Patrocínio',valor:+p.valor,status:'Confirmado',data:'',notas:'Criado ao fechar o parceiro'});
 }
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();if(!cur)return;const{k,id}=cur;
- const base=id?{...(k==='config'?cfg:D[k].get(id))}:{};
- for(const[f,,t]of S[k].f){const el=$('dlg').elements[f];base[f]=t==='number'?(el.value===''?'':+el.value):el.value.trim()}
+ const base=id?{...(k==='config'?cfg:k==='parceiros'?all('parceiros').find(x=>x.id===id):D[k].get(id))}:{};delete base.id;
+ for(const[f,,t,,a]of S[k].f){if(a&&!isAdmin)continue;const el=$('dlg').elements[f];base[f]=t==='number'?(el.value===''?'':+el.value):el.value.trim()}
  if(k==='ideias'&&base.votos==null)base.votos=0;
  const nid=await save(k,id,base);if(nid===false)return;
  close();});
 $('ov').addEventListener('click',async e=>{
  if(e.target.id==='ov'||e.target.id==='cancel')return close();
  if(e.target.id==='del'){if(!delArm){delArm=true;e.target.textContent='Confirmar exclusão';return}
-  const{error}=await db.from('itens').delete().match({colecao:cur.k,id:cur.id});if(error)note('Não deu para excluir agora.');else{D[cur.k].delete(cur.id);later();close()}}
+  if(cur.k==='parceiros'&&isAdmin){await db.from('itens').delete().match({colecao:'valores',id:cur.id});D.valores.delete(cur.id)}const{error}=await db.from('itens').delete().match({colecao:cur.k,id:cur.id});if(error)note('Não deu para excluir agora.');else{D[cur.k].delete(cur.id);later();close()}}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
 
