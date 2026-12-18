@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão WCD Lavras 2027</title>
+<meta name="robots" content="noindex"><meta name="description" content="Painel interno de gestão do WCD Lavras 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0D0D16;--card:#171724;--line:#2a2a3d;--ink:#f4f4fa;--mute:#a3a3bd;--blue:#3d3dff;--green:#00C200;--yel:#FFEE00;--cyan:#00D0FF;--mag:#FF00FF;--red:#ff5470}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,46px)}
+.top p{margin:4px 0 0;font-weight:500}
+.count{text-align:right}
+.count b{display:block;font-size:clamp(36px,6vw,58px);font-weight:800;line-height:1;color:var(--yel)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
+nav a{flex:none;padding:12px 16px;color:#fff;text-decoration:none;font-weight:600;border-radius:12px 12px 0 0;opacity:.85}
+nav a.on{background:var(--bg);opacity:1;color:var(--yel)}
+main{padding:24px 0 60px}
+section.view{display:none}section.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.bar h2{font-size:clamp(26px,4vw,36px);margin-right:auto}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--yel);color:#0D0D16}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+input,select,textarea{background:#0f0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.bar input,.bar select{width:auto;flex:1 1 180px;max-width:280px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;min-height:36px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.click{cursor:pointer;transition:border-color .15s}
+.card.click:hover{border-color:var(--mute)}
+.card h3{font-size:17px;font-weight:600;line-height:1.3}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}
+.kpi span{color:var(--mute);font-size:14px}
+.prog{height:12px;background:#0f0f1a;border-radius:99px;overflow:hidden;margin-top:10px;display:flex}
+.prog i{display:block;height:100%}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:#26263a;margin:6px 6px 0 0}
+.days{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:18px 0 26px}
+.day{border-radius:18px;padding:18px;color:#0D0D16;min-height:150px}
+.day small{font-weight:600}
+.day h3{font-size:26px;margin:4px 0 8px}
+.day p{margin:0;font-size:14px;font-weight:500}
+.hero{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.hero .lead{font-size:18px;margin:0 0 6px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{background:#121220;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.col>header{background:none;padding:2px 4px;display:flex;justify-content:space-between;font-weight:600}
+.col .card{padding:12px 14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rowx{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:13px;padding:8px}
+td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#1b1b2a}
+.num{text-align:right;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.hbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.hbar div{height:10px;background:#0f0f1a;border-radius:99px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--mag)}
+.vote{border:1px solid var(--line);background:transparent;border-radius:12px;min-width:56px;min-height:44px;font-weight:800}
+.vote:hover{border-color:var(--yel);color:var(--yel)}
+.list li{padding:8px 0;border-top:1px solid var(--line);list-style:none}
+.list{padding:0;margin:0}
+.late{color:var(--red);font-weight:600}
+#note{display:none;background:var(--yel);color:#0D0D16;padding:10px 16px;font-weight:600;font-size:14px}
+#login{position:fixed;inset:0;background:var(--blue);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}#login.on{display:flex}#lf{background:var(--bg);border-radius:20px;padding:28px;width:min(420px,100%)}#lf h2{font-size:32px;color:var(--yel);margin-bottom:8px}#lf label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:9}
+#ov.on{display:flex}
+#dlg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(560px,100%)}
+#dlg h2{font-size:24px;margin-bottom:12px}
+#dlg label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+#dlg textarea{min-height:90px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts .del{margin-right:auto;background:transparent;color:var(--red);border:1px solid var(--red)}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:16px}
+.scroll{overflow-x:auto}
+h4{margin:22px 0 10px;font-size:18px;font-weight:800}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.count{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="note"></div>
+<div id="login"><form id="lf"><h2>WCD Lavras 2027</h2><p>Entre com o e-mail liberado pela coordenação. Você recebe um link de acesso, sem senha.</p><label for="lemail">Seu e-mail</label><input id="lemail" type="email" autocomplete="email" required><button class="btn" type="submit" style="margin-top:12px;width:100%">Receber link de acesso</button><p id="lmsg" class="sm"></p></form></div>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1>WCD Lavras 2027</h1><p>World Creativity Day · 21 a 24 de abril · 4 bairros-polo</p></div>
+   <div class="count"><b id="cd">–</b><span>dias para a abertura</span><div id="userbox" style="display:none;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px;font-size:13px"><span id="who"></span><button class="btn ghost sm" id="logout" style="color:#fff;border-color:#fff8">Sair</button></div></div>
+  </div>
+  <nav id="nav">
+   <a href="#evento">Evento</a><a href="#tarefas">Tarefas</a><a href="#parceiros">Parceiros</a><a href="#financeiro">Financeiro</a><a href="#ideias">Ideias</a><a href="#agenda">Agenda</a><a href="#time">Time</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+
+<section class="view" id="v-evento">
+ <div class="hero">
+  <div>
+   <p class="lead" id="ev-desc"></p>
+   <button class="btn ghost sm" id="ev-edit">Editar informações do evento</button>
+  </div>
+  <div class="grid g4" id="ev-kpis"></div>
+ </div>
+ <div class="days" id="ev-days"></div>
+ <div class="grid g3">
+  <div class="card"><h3>Próximos prazos</h3><ul class="list" id="ev-marcos"></ul></div>
+  <div class="card"><h3>Tarefas mais urgentes</h3><ul class="list" id="ev-tasks"></ul></div>
+  <div class="card"><h3>Ideias mais votadas</h3><ul class="list" id="ev-ideas"></ul></div>
+ </div>
+</section>
+
+<section class="view" id="v-tarefas">
+ <div class="bar"><h2>Tarefas</h2><input id="t-q" type="search" placeholder="Buscar tarefa"><button class="btn" data-new="tarefas">Nova tarefa</button></div>
+ <div class="chips" id="t-people" style="margin-bottom:16px"></div>
+ <div class="board" id="t-board"></div>
+</section>
+
+<section class="view" id="v-parceiros">
+ <div class="bar"><h2>Parceiros</h2><input id="p-q" type="search" placeholder="Buscar parceiro"><select id="p-tipo" aria-label="Tipo"></select><button class="btn" data-new="parceiros">Novo parceiro</button></div>
+ <div class="grid g4" id="p-kpis" style="margin-bottom:18px"></div>
+ <div class="board" id="p-board"></div>
+</section>
+
+<section class="view" id="v-financeiro">
+ <div class="bar"><h2>Financeiro</h2><button class="btn" data-new="financeiro">Novo lançamento</button></div>
+ <div class="grid g4" id="f-kpis"></div>
+ <div class="grid g3" style="margin-top:14px">
+  <div class="card"><h3>Despesas por categoria</h3><div id="f-cats"></div></div>
+  <div class="card"><h3>Receitas por categoria</h3><div id="f-rcats"></div></div>
+ </div>
+ <h4>Lançamentos</h4>
+ <div class="chips" id="f-filt" style="margin-bottom:10px"></div>
+ <div class="card scroll"><table class="stack" id="f-table"></table></div>
+ <p class="mute sm">Quando um parceiro é marcado como Fechado com valor, a receita entra aqui sozinha como Confirmada.</p>
+</section>
+
+<section class="view" id="v-ideias">
+ <div class="bar"><h2>Ideias</h2><button class="btn" data-new="ideias">Nova ideia</button></div>
+ <div class="chips" id="i-filt" style="margin-bottom:16px"></div>
+ <div class="grid g3" id="i-grid"></div>
+</section>
+
+<section class="view" id="v-agenda">
+ <div class="bar"><h2>Agenda</h2><button class="btn ghost" data-new="marcos">Novo prazo</button><button class="btn" data-new="programacao">Nova atividade</button></div>
+ <div class="board" id="a-board"></div>
+ <h4>Prazos da organização</h4>
+ <div class="card scroll"><table class="stack" id="a-marcos"></table></div>
+</section>
+
+<section class="view" id="v-time">
+ <div class="bar"><h2>Time</h2><button class="btn" data-new="time">Adicionar pessoa</button></div>
+ <div class="grid g3" id="m-grid"></div>
+</section>
+
+</main>
+
+<div id="ov"><form id="dlg"></form></div>
+
+<script>
+{
+const DIAS=['Qua 21/04','Qui 22/04','Sex 23/04','Sáb 24/04'];
+const DAYC=['var(--cyan)','var(--green)','var(--mag)','var(--yel)'];
+const S={
+ tarefas:{t:'tarefa',f:[['titulo','Tarefa','text'],['resp','Responsável','person'],['area','Área','select',['Coordenação','Patrocínio','Comunicação','Programação','Polos e bairros','Voluntários','Estrutura','Financeiro','Congresso']],['prazo','Prazo','date'],['status','Situação','select',['A fazer','Fazendo','Feito']],['prio','Prioridade','select',['Alta','Média','Baixa']],['notas','Observações','textarea']]},
+ parceiros:{t:'parceiro',f:[['nome','Nome','text'],['tipo','Tipo','select',['Patrocinador','Parceiro de programação','Apoio institucional','Permuta','Mídia']],['cota','Cota','select',['Institucional (R$ 10 mil)','Empresa parceira (R$ 2 mil)','Pequenos negócios (R$ 500)','Sem cota','A definir']],['valor','Valor (R$)','number'],['status','Situação','select',['A contatar','Em conversa','Proposta enviada','Fechado','Recusado']],['resp','Responsável','person'],['contato','Contato','text'],['contra','Contrapartida / papel no evento','textarea'],['notas','Observações','textarea']]},
+ financeiro:{t:'lançamento',f:[['desc','Descrição','text'],['tipo','Tipo','select',['Receita','Despesa']],['cat','Categoria','select',['Patrocínio','Bancas da feira','Licença WCD','Estrutura e palco','Som e luz','Comunicação','Material','Transporte','Alimentação','Coleta e limpeza','Outros']],['valor','Valor (R$)','number'],['status','Situação','select',['Previsto','Confirmado','Pago/recebido']],['data','Data','date'],['notas','Observações','textarea']]},
+ ideias:{t:'ideia',f:[['titulo','Ideia','text'],['desc','Descrição','textarea'],['autor','Quem sugeriu','person'],['cat','Categoria','select',['Programação','Polos e bairros','Comunicação','Parcerias','Experiência do público','Voluntários','Outros']],['status','Situação','select',['Nova','Em análise','Aprovada','Descartada']]]},
+ programacao:{t:'atividade',f:[['titulo','Atividade','text'],['dia','Dia','select',DIAS],['hora','Horário','text'],['local','Local','text'],['resp','Responsável','person'],['notas','Observações','textarea']]},
+ marcos:{t:'prazo',f:[['titulo','Prazo','text'],['data','Data','date'],['feito','Concluído','select',['Não','Sim']],['notas','Observações','textarea']]},
+ time:{t:'pessoa',f:[['nome','Nome','text'],['funcao','Função','text'],['area','Área','select',['Coordenação','Comunicação','Audiovisual','Som','Programação','Patrocínio','Voluntários','Apoio','A definir']],['contato','Contato','text'],['status','Situação','select',['Confirmado','A convidar','A definir']]]},
+ config:{t:'evento',f:[['desc','Descrição do evento','textarea'],['meta','Meta de patrocínio (R$)','number'],['publico','Público estimado','number'],['d0','Quarta 21/04','text'],['d1','Quinta 22/04','text'],['d2','Sexta 23/04','text'],['d3','Sábado 24/04','text'],['obs','Observação da programação','text']]}
+};
+const D={};for(const k in S)D[k]=new Map();
+let cfg={},db=null,ro=false;
+const st={people:'Todos',tq:'',pq:'',ptipo:'',ff:'Todos',if:'Todas'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data'};
+const all=k=>[...D[k].entries()].map(([id,v])=>({id,...v}));
+const note=t=>{const n=$('note');n.textContent=t||'';n.style.display=t?'block':'none'};
+
+/* ---------- views ---------- */
+function route(){const h=(location.hash||'#evento').slice(1);const v=$('v-'+h)?h:'evento';
+ document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));}
+addEventListener('hashchange',route);
+
+function countdown(){const d=Math.ceil((new Date(2027,3,21)-today())/864e5);$('cd').textContent=d>0?d:(d>-4?'É hoje!':'✓');}
+
+function finTotals(){const f=all('financeiro');const sum=(t,ss)=>f.filter(x=>x.tipo===t&&ss.includes(x.status)).reduce((a,x)=>a+(+x.valor||0),0);
+ return{rc:sum('Receita',['Confirmado','Pago/recebido']),rp:sum('Receita',['Previsto']),dc:sum('Despesa',['Confirmado','Pago/recebido']),dp:sum('Despesa',['Previsto']),dpg:sum('Despesa',['Pago/recebido']),rr:sum('Receita',['Pago/recebido'])};}
+
+function rEvento(){
+ $('ev-desc').textContent=cfg.desc||'Descreva o evento em "Editar informações do evento".';
+ const t=all('tarefas'),done=t.filter(x=>x.status==='Feito').length,F=finTotals(),meta=+cfg.meta||42000;
+ const p=all('parceiros'),pf=p.filter(x=>x.status==='Fechado').length;
+ const pct=Math.min(100,Math.round(F.rc/meta*100));
+ $('ev-kpis').innerHTML=[
+  `<div class="card kpi"><span>Patrocínio confirmado</span><b>${brl(F.rc)}</b><span>${pct}% da meta de ${brl(meta)}</span><div class="prog"><i style="width:${pct}%;background:var(--green)"></i></div></div>`,
+  `<div class="card kpi"><span>Tarefas concluídas</span><b>${done}/${t.length}</b><span>${t.filter(x=>x.status!=='Feito'&&pd(x.prazo)&&pd(x.prazo)<today()).length} atrasadas</span><div class="prog"><i style="width:${t.length?done/t.length*100:0}%;background:var(--cyan)"></i></div></div>`,
+  `<div class="card kpi"><span>Parceiros fechados</span><b>${pf}/${p.length}</b><span>${p.filter(x=>['Em conversa','Proposta enviada'].includes(x.status)).length} em negociação</span></div>`,
+  `<div class="card kpi"><span>Público estimado</span><b>${(+cfg.publico||0).toLocaleString('pt-BR')}</b><span>${all('time').filter(x=>x.status==='Confirmado').length} pessoas confirmadas no time</span></div>`].join('');
+ $('ev-days').innerHTML=DIAS.map((d,i)=>{const acts=all('programacao').filter(a=>a.dia===d).length;
+  return `<div class="day" style="background:${DAYC[i]}"><small>${esc(d)}</small><h3>${esc((cfg['d'+i]||'').split('·')[0]||'A definir')}</h3><p>${esc((cfg['d'+i]||'').split('·').slice(1).join('·'))}</p><p style="margin-top:8px;font-weight:600">${acts} atividade${acts===1?'':'s'} na agenda</p></div>`}).join('')
+  +(cfg.obs?`<p class="mute sm" style="grid-column:1/-1;margin:0">${esc(cfg.obs)}</p>`:'');
+ const m=all('marcos').filter(x=>x.feito!=='Sim').sort((a,b)=>(a.data||'9').localeCompare(b.data||'9')).slice(0,5);
+ $('ev-marcos').innerHTML=m.map(x=>`<li><b>${fd(x.data)}</b> · ${esc(x.titulo)}${pd(x.data)&&pd(x.data)<today()?' <span class="late">atrasado</span>':''}</li>`).join('')||'<li class="mute">Nenhum prazo em aberto.</li>';
+ const pr={Alta:0,'Média':1,Baixa:2};
+ const u=t.filter(x=>x.status!=='Feito').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')||(pr[a.prio]??3)-(pr[b.prio]??3)).slice(0,5);
+ $('ev-tasks').innerHTML=u.map(x=>`<li>${esc(x.titulo)}<br><span class="mute sm">${esc(x.resp||'sem responsável')} · ${fd(x.prazo)}</span></li>`).join('')||'<li class="mute">Tudo em dia.</li>';
+ const id=all('ideias').filter(x=>x.status!=='Descartada').sort((a,b)=>(b.votos||0)-(a.votos||0)).slice(0,5);
+ $('ev-ideas').innerHTML=id.map(x=>`<li><b>${x.votos||0}</b> · ${esc(x.titulo)}</li>`).join('')||'<li class="mute">Nenhuma ideia ainda.</li>';
+}
+
+function card(k,x,body){return `<div class="card click" data-k="${k}" data-id="${esc(x.id)}">${body}</div>`}
+
+function rTarefas(){
+ const t=all('tarefas');const ppl=['Todos',...new Set(t.map(x=>x.resp).filter(Boolean).sort())];
+ if(!ppl.includes(st.people))st.people='Todos';
+ $('t-people').innerHTML=ppl.map(p=>`<button class="chip${p===st.people?' on':''}" data-person="${esc(p)}">${esc(p)}${p==='Todos'?'':' · '+t.filter(x=>x.resp===p&&x.status!=='Feito').length}</button>`).join('');
+ const q=st.tq.toLowerCase();
+ const f=t.filter(x=>(st.people==='Todos'||x.resp===st.people)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+ const cols=[['A fazer','var(--yel)'],['Fazendo','var(--cyan)'],['Feito','var(--green)']];
+ const pc={Alta:'var(--red)','Média':'var(--yel)',Baixa:'var(--mute)'};
+ $('t-board').innerHTML=cols.map(([c,col])=>{const it=f.filter(x=>(x.status||'A fazer')===c).sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9'));
+  return `<div class="col"><header><span><i class="dot" style="background:${col}"></i>${c}</span><span class="mute">${it.length}</span></header>${it.map(x=>card('tarefas',x,`<h3>${esc(x.titulo)}</h3><div class="mute sm">${esc(x.resp||'sem responsável')} · <span class="${x.status!=='Feito'&&pd(x.prazo)&&pd(x.prazo)<today()?'late':''}">${fd(x.prazo)}</span></div>${x.area?`<span class="tag">${esc(x.area)}</span>`:''}${x.prio?`<span class="tag" style="color:${pc[x.prio]||'inherit'}">${esc(x.prio)}</span>`:''}<div class="rowx" style="margin-top:8px">${c!=='A fazer'?`<button class="btn ghost sm" data-move="${esc(x.id)}" data-to="${c==='Feito'?'Fazendo':'A fazer'}">← Voltar</button>`:'<span></span>'}${c!=='Feito'?`<button class="btn ghost sm" data-move="${esc(x.id)}" data-to="${c==='A fazer'?'Fazendo':'Feito'}">${c==='A fazer'?'Começar':'Concluir'} →</button>`:''}</div>`)).join('')||'<div class="mute sm" style="padding:8px">Nada aqui.</div>'}</div>`}).join('');
+}
+
+function rParceiros(){
+ const p=all('parceiros');const q=st.pq.toLowerCase();
+ const f=p.filter(x=>(!st.ptipo||x.tipo===st.ptipo)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+ const sv=ss=>p.filter(x=>ss.includes(x.status)).reduce((a,x)=>a+(+x.valor||0),0);
+ const meta=+cfg.meta||42000;
+ $('p-kpis').innerHTML=[['Fechado',sv(['Fechado']),'var(--green)'],['Em negociação',sv(['Em conversa','Proposta enviada']),'var(--cyan)'],['A contatar',sv(['A contatar']),'var(--yel)'],['Meta',meta,'var(--ink)']].map(([l,v,c])=>`<div class="card kpi"><span>${l}</span><b style="color:${c}">${brl(v)}</b></div>`).join('');
+ const cols=[['A contatar','var(--yel)'],['Em conversa','var(--cyan)'],['Proposta enviada','var(--mag)'],['Fechado','var(--green)'],['Recusado','var(--mute)']];
+ $('p-board').innerHTML=cols.map(([c,col])=>{const it=f.filter(x=>(x.status||'A contatar')===c).sort((a,b)=>(+b.valor||0)-(+a.valor||0));const tot=it.reduce((a,x)=>a+(+x.valor||0),0);
+  return `<div class="col"><header><span><i class="dot" style="background:${col}"></i>${c} · ${it.length}</span><span class="mute">${tot?brl(tot):''}</span></header>${it.map(x=>card('parceiros',x,`<div class="rowx"><h3>${esc(x.nome)}</h3>${+x.valor?`<b>${brl(x.valor)}</b>`:''}</div><div class="mute sm">${esc(x.tipo||'')}${x.resp?' · '+esc(x.resp):''}</div>${x.contra?`<div class="sm" style="margin-top:6px">${esc(x.contra)}</div>`:''}`)).join('')||'<div class="mute sm" style="padding:8px">Nenhum.</div>'}</div>`}).join('');
+}
+
+function bars(items,col){const mx=Math.max(1,...items.map(x=>x[1]));return items.length?items.map(([l,v])=>`<div class="hbar"><span>${esc(l)}</span><div><i style="width:${v/mx*100}%;background:${col}"></i></div><b>${brl(v)}</b></div>`).join(''):'<p class="mute sm">Nada lançado ainda.</p>'}
+function rFin(){
+ const F=finTotals(),meta=+cfg.meta||42000,saldo=F.rc-F.dc-F.dp,pct=Math.min(100,F.rc/meta*100),pp=Math.min(100-pct,F.rp/meta*100);
+ $('f-kpis').innerHTML=`<div class="card kpi" style="grid-column:1/-1"><div class="rowx"><span>Receita confirmada frente à meta de ${brl(meta)}</span><span class="mute sm">verde = confirmado · ciano = previsto</span></div><b>${brl(F.rc)} <span style="font-size:18px;color:var(--mute);font-weight:500">+ ${brl(F.rp)} previstos</span></b><div class="prog" style="height:16px"><i style="width:${pct}%;background:var(--green)"></i><i style="width:${pp}%;background:var(--cyan)"></i></div></div>`
+ +`<div class="card kpi"><span>Já recebido</span><b class="pos">${brl(F.rr)}</b></div><div class="card kpi"><span>Despesas comprometidas</span><b class="neg">${brl(F.dc)}</b><span>${brl(F.dpg)} já pagos</span></div><div class="card kpi"><span>Despesas previstas</span><b>${brl(F.dp)}</b></div><div class="card kpi"><span>Saldo projetado</span><b class="${saldo<0?'neg':'pos'}">${brl(saldo)}</b><span>confirmado menos todas as despesas</span></div>`;
+ const f=all('financeiro'),grp=t=>{const m={};f.filter(x=>x.tipo===t).forEach(x=>m[x.cat||'Outros']=(m[x.cat||'Outros']||0)+(+x.valor||0));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ $('f-cats').innerHTML=bars(grp('Despesa'),'var(--mag)');$('f-rcats').innerHTML=bars(grp('Receita'),'var(--green)');
+ const fl=['Todos','Receita','Despesa','Previsto','Confirmado','Pago/recebido'];
+ $('f-filt').innerHTML=fl.map(x=>`<button class="chip${x===st.ff?' on':''}" data-ff="${x}">${x}</button>`).join('');
+ const rows=f.filter(x=>st.ff==='Todos'||x.tipo===st.ff||x.status===st.ff).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+ $('f-table').innerHTML=`<thead><tr><th>Descrição</th><th>Categoria</th><th>Situação</th><th>Data</th><th class="num">Valor</th></tr></thead><tbody>${rows.map(x=>`<tr class="click" data-k="financeiro" data-id="${esc(x.id)}"><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${esc(x.status)}</td><td>${x.data?fd(x.data):''}</td><td class="num ${x.tipo==='Despesa'?'neg':'pos'}">${x.tipo==='Despesa'?'−':'+'} ${brl(x.valor)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Nenhum lançamento.</td></tr>'}</tbody>`;
+}
+
+function rIdeias(){
+ const fl=['Todas','Nova','Em análise','Aprovada','Descartada'];
+ $('i-filt').innerHTML=fl.map(x=>`<button class="chip${x===st.if?' on':''}" data-if="${x}">${x}</button>`).join('');
+ const sc={Nova:'var(--yel)','Em análise':'var(--cyan)',Aprovada:'var(--green)',Descartada:'var(--mute)'};
+ const it=all('ideias').filter(x=>st.if==='Todas'||x.status===st.if).sort((a,b)=>(b.votos||0)-(a.votos||0));
+ $('i-grid').innerHTML=it.map(x=>`<div class="card click" data-k="ideias" data-id="${esc(x.id)}" style="border-top:4px solid ${sc[x.status]||'var(--line)'}"><div class="rowx" style="align-items:start;flex-wrap:nowrap"><h3>${esc(x.titulo)}</h3><button class="vote" data-vote="${esc(x.id)}" aria-label="Votar">+${x.votos||0}</button></div>${x.desc?`<p class="sm" style="margin:6px 0">${esc(x.desc)}</p>`:''}<span class="tag">${esc(x.status||'Nova')}</span>${x.cat?`<span class="tag">${esc(x.cat)}</span>`:''}${x.autor?`<div class="mute sm" style="margin-top:6px">por ${esc(x.autor)}</div>`:''}</div>`).join('')||'<div class="empty">Nenhuma ideia aqui. Que tal a primeira?</div>';
+}
+
+function rAgenda(){
+ const p=all('programacao');
+ $('a-board').innerHTML=DIAS.map((d,i)=>{const it=p.filter(x=>x.dia===d).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  return `<div class="col" style="border-top:6px solid ${DAYC[i]}"><header><span>${d}</span><span class="mute sm">${esc((cfg['d'+i]||'').split('·')[0])}</span></header>${it.map(x=>card('programacao',x,`<div class="mute sm">${esc(x.hora||'horário a definir')}${x.local?' · '+esc(x.local):''}</div><h3>${esc(x.titulo)}</h3>${x.resp?`<div class="mute sm">${esc(x.resp)}</div>`:''}`)).join('')||'<div class="mute sm" style="padding:8px">Sem atividades.</div>'}</div>`}).join('');
+ const m=all('marcos').sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+ $('a-marcos').innerHTML=`<thead><tr><th>Data</th><th>Prazo</th><th>Situação</th><th>Observações</th></tr></thead><tbody>${m.map(x=>`<tr class="click" data-k="marcos" data-id="${esc(x.id)}"><td><b>${fd(x.data)}</b></td><td>${esc(x.titulo)}</td><td>${x.feito==='Sim'?'<span class="pos">Concluído</span>':(pd(x.data)&&pd(x.data)<today()?'<span class="late">Atrasado</span>':'Em aberto')}</td><td class="mute">${esc(x.notas)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">Nenhum prazo.</td></tr>'}</tbody>`;
+}
+
+function rTime(){
+ const t=all('tarefas'),sc={Confirmado:'var(--green)','A convidar':'var(--yel)','A definir':'var(--mute)'};
+ const it=all('time').sort((a,b)=>(a.status==='Confirmado'?0:1)-(b.status==='Confirmado'?0:1)||String(a.nome).localeCompare(b.nome));
+ $('m-grid').innerHTML=it.map(x=>{const open=t.filter(y=>y.resp===x.nome&&y.status!=='Feito').length;return card('time',x,`<div class="rowx"><h3>${esc(x.nome)}</h3><span class="tag" style="margin:0;color:${sc[x.status]||'inherit'}">${esc(x.status||'')}</span></div><div class="sm">${esc(x.funcao||'função a definir')}</div><div class="mute sm" style="margin-top:6px">${esc(x.area||'')}${x.contato?' · '+esc(x.contato):''}</div><div class="sm" style="margin-top:6px">${open} tarefa${open===1?'':'s'} em aberto</div>`)}).join('')||'<div class="empty">Ninguém no time ainda.</div>';
+}
+
+function render(){countdown();rEvento();rTarefas();rParceiros();rFin();rIdeias();rAgenda();rTime();}
+
+/* ---------- form ---------- */
+let cur=null,delArm=false;
+function people(){return [...new Set([...all('time').map(x=>x.nome),...all('tarefas').map(x=>x.resp)].filter(Boolean))].sort()}
+function openForm(k,id,preset){
+ if(ro){note('Você está só visualizando: peça acesso de edição para mudar os dados.');return}
+ cur={k,id};delArm=false;const v=id?(k==='config'?cfg:D[k].get(id))||{}:(preset||{});
+ const s=S[k];
+ $('dlg').innerHTML=`<h2>${id?'Editar':'Nova'} ${s.t}</h2>`+s.f.map(([f,l,t,o])=>{const val=v[f]??'';const fid='fx-'+f;
+  if(t==='select')return `<label for="${fid}">${l}</label><select id="${fid}" name="${f}">${o.map(x=>`<option${x===val?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  if(t==='textarea')return `<label for="${fid}">${l}</label><textarea id="${fid}" name="${f}">${esc(val)}</textarea>`;
+  if(t==='person')return `<label for="${fid}">${l}</label><input id="${fid}" name="${f}" list="pl" value="${esc(val)}" autocomplete="off">`;
+  return `<label for="${fid}">${l}</label><input id="${fid}" name="${f}" type="${t}" ${t==='number'?'step="any" min="0"':''} value="${esc(val)}">`}).join('')
+  +`<datalist id="pl">${people().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="acts">${id&&k!=='config'?'<button type="button" class="btn del" id="del">Excluir</button>':''}<button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>`;
+ $('ov').classList.add('on');setTimeout(()=>$('dlg').querySelector('input,textarea,select')?.focus(),30);
+}
+function close(){$('ov').classList.remove('on');cur=null}
+async function save(k,id,obj){
+ if(!db){note('Sem conexão com o banco: as mudanças não foram salvas.');return false}
+ try{
+  const col=k==='config'?'config':k;id=k==='config'?'evento':(id||crypto.randomUUID());
+  const{error}=await db.from('itens').upsert({colecao:col,id,dados:obj});
+  if(error)throw error;
+  put(col,id,obj);return id;
+ }catch(e){note('Não deu para salvar agora. Tente de novo.');return false}
+}
+async function autoReceita(pid,p){
+ if(p.status!=='Fechado'||!(+p.valor))return;
+ const rid='p-'+pid;if(D.financeiro.has(rid))return;
+ await save('financeiro',rid,{desc:'Patrocínio · '+p.nome,tipo:'Receita',cat:'Patrocínio',valor:+p.valor,status:'Confirmado',data:'',notas:'Criado ao fechar o parceiro'});
+}
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();if(!cur)return;const{k,id}=cur;
+ const base=id?{...(k==='config'?cfg:D[k].get(id))}:{};
+ for(const[f,,t]of S[k].f){const el=$('dlg').elements[f];base[f]=t==='number'?(el.value===''?'':+el.value):el.value.trim()}
+ if(k==='ideias'&&base.votos==null)base.votos=0;
+ const nid=await save(k,id,base);if(nid===false)return;
+ if(k==='parceiros')await autoReceita(nid,base);
+ close();});
+$('ov').addEventListener('click',async e=>{
+ if(e.target.id==='ov'||e.target.id==='cancel')return close();
+ if(e.target.id==='del'){if(!delArm){delArm=true;e.target.textContent='Confirmar exclusão';return}
+  const{error}=await db.from('itens').delete().match({colecao:cur.k,id:cur.id});if(error)note('Não deu para excluir agora.');else{D[cur.k].delete(cur.id);later();close()}}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,[data-k]');if(!b||b.closest('#ov'))return;
+ if(b.dataset.new)return openForm(b.dataset.new,null,b.dataset.new==='tarefas'&&st.people!=='Todos'?{resp:st.people}:null);
+ if(b.id==='ev-edit')return openForm('config','evento');
+ if(b.dataset.person!=null){st.people=b.dataset.person;return rTarefas()}
+ if(b.dataset.ff){st.ff=b.dataset.ff;return rFin()}
+ if(b.dataset.if){st.if=b.dataset.if;return rIdeias()}
+ if(b.dataset.move){e.stopPropagation();const x=D.tarefas.get(b.dataset.move);if(x)await save('tarefas',b.dataset.move,{...x,status:b.dataset.to});return}
+ if(b.dataset.vote){e.stopPropagation();const x=D.ideias.get(b.dataset.vote);if(x){b.disabled=true;await save('ideias',b.dataset.vote,{...x,votos:(x.votos||0)+1});b.disabled=false}return}
+ if(b.dataset.k&&b.dataset.id)openForm(b.dataset.k,b.dataset.id);
+});
+$('t-q').addEventListener('input',e=>{st.tq=e.target.value;rTarefas()});
+$('p-q').addEventListener('input',e=>{st.pq=e.target.value;rParceiros()});
+$('p-tipo').innerHTML='<option value="">Todos os tipos</option>'+S.parceiros.f[1][3].map(x=>`<option>${x}</option>`).join('');
+$('p-tipo').addEventListener('change',e=>{st.ptipo=e.target.value;rParceiros()});
+
+/* ---------- data ---------- */
+route();render();
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
+function put(col,id,obj){if(col==='config')cfg={...obj};else if(D[col])D[col].set(id,obj);later()}
+async function loadAll(){
+ const{data,error}=await db.from('itens').select('colecao,id,dados');
+ if(error){note('Não deu para carregar os dados. Recarregue a página.');return}
+ for(const k in D)D[k]=new Map();cfg={};
+ for(const r of data)put(r.colecao,r.id,r.dados||{});
+ note('');
+}
+async function start(){
+ const C=window.WCD_CONFIG||{};
+ if(!window.supabase||!C.url||C.url.includes('COLE')){note('Falta configurar o Supabase no arquivo config.js.');return}
+ db=window.supabase.createClient(C.url,C.key);
+ const{data:{session}}=await db.auth.getSession();
+ db.auth.onAuthStateChange((ev,ss)=>{if(ev==='SIGNED_IN'&&!window._in)enter(ss);if(ev==='SIGNED_OUT')location.reload()});
+ if(session)enter(session);else showLogin();
+}
+function showLogin(){$('login').classList.add('on')}
+async function enter(session){
+ window._in=true;$('login').classList.remove('on');
+ $('who').textContent=session.user.email;$('userbox').style.display='flex';
+ const{data:ok}=await db.rpc('na_equipe');
+ if(!ok){note('Seu e-mail ('+session.user.email+') ainda não foi liberado. Peça para a coordenação incluir você na equipe.');return}
+ note('Carregando…');await loadAll();
+ db.channel('itens').on('postgres_changes',{event:'*',schema:'public',table:'itens'},p=>{
+  if(p.eventType==='DELETE'){const o=p.old||{};if(o.colecao==='config')cfg={};else D[o.colecao]?.delete(o.id);later()}
+  else put(p.new.colecao,p.new.id,p.new.dados||{});
+ }).subscribe();
+}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const em=$('lemail').value.trim().toLowerCase();if(!em)return;
+ $('lmsg').textContent='Enviando…';
+ const{error}=await db.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('lmsg').textContent=error?'Não deu para enviar: '+error.message:'Pronto! Abra o link que chegou no seu e-mail ('+em+').';});
+$('logout').addEventListener('click',()=>db.auth.signOut());
+start();
+setInterval(countdown,36e5);
+}
+</script>
+</body>
+</html>
