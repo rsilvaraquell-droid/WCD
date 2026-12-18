@@ -34,3 +34,7 @@ insert into public.equipe (email, nome) values ('pessoa@exemplo.com', 'Nome');
 ## Observações
 - O plano grátis do Supabase pausa o projeto depois de 7 dias sem nenhum acesso. É só reativar no painel.
 - O e-mail de login padrão do Supabase tem limite baixo de envios por hora. Se o time for grande, configure um SMTP próprio em Authentication → Emails.
+
+## Financeiro só para administradores
+A aba Financeiro só aparece (e o banco só libera) para quem tem `admin = true` na tabela `equipe`.
+Para tornar alguém admin: `update public.equipe set admin = true where email = 'pessoa@exemplo.com';`

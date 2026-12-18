@@ -106,7 +106,7 @@ h4{margin:22px 0 10px;font-size:18px;font-weight:800}
    <div class="count"><b id="cd">–</b><span>dias para a abertura</span><div id="userbox" style="display:none;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px;font-size:13px"><span id="who"></span><button class="btn ghost sm" id="logout" style="color:#fff;border-color:#fff8">Sair</button></div></div>
   </div>
   <nav id="nav">
-   <a href="#evento">Evento</a><a href="#tarefas">Tarefas</a><a href="#parceiros">Parceiros</a><a href="#financeiro">Financeiro</a><a href="#ideias">Ideias</a><a href="#agenda">Agenda</a><a href="#time">Time</a>
+   <a href="#evento">Evento</a><a href="#tarefas">Tarefas</a><a href="#parceiros">Parceiros</a><a href="#financeiro" style="display:none">Financeiro</a><a href="#ideias">Ideias</a><a href="#agenda">Agenda</a><a href="#time">Time</a>
   </nav>
  </div>
 </header>
@@ -202,7 +202,8 @@ const all=k=>[...D[k].entries()].map(([id,v])=>({id,...v}));
 const note=t=>{const n=$('note');n.textContent=t||'';n.style.display=t?'block':'none'};
 
 /* ---------- views ---------- */
-function route(){const h=(location.hash||'#evento').slice(1);const v=$('v-'+h)?h:'evento';
+let isAdmin=false;
+function route(){const h=(location.hash||'#evento').slice(1);let v=$('v-'+h)?h:'evento';if(v==='financeiro'&&!isAdmin)v='evento';
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));}
 addEventListener('hashchange',route);
@@ -218,7 +219,7 @@ function rEvento(){
  const p=all('parceiros'),pf=p.filter(x=>x.status==='Fechado').length;
  const pct=Math.min(100,Math.round(F.rc/meta*100));
  $('ev-kpis').innerHTML=[
-  `<div class="card kpi"><span>Patrocínio confirmado</span><b>${brl(F.rc)}</b><span>${pct}% da meta de ${brl(meta)}</span><div class="prog"><i style="width:${pct}%;background:var(--green)"></i></div></div>`,
+  (isAdmin?`<div class="card kpi"><span>Patrocínio confirmado</span><b>${brl(F.rc)}</b><span>${pct}% da meta de ${brl(meta)}</span><div class="prog"><i style="width:${pct}%;background:var(--green)"></i></div></div>`:''),
   `<div class="card kpi"><span>Tarefas concluídas</span><b>${done}/${t.length}</b><span>${t.filter(x=>x.status!=='Feito'&&pd(x.prazo)&&pd(x.prazo)<today()).length} atrasadas</span><div class="prog"><i style="width:${t.length?done/t.length*100:0}%;background:var(--cyan)"></i></div></div>`,
   `<div class="card kpi"><span>Parceiros fechados</span><b>${pf}/${p.length}</b><span>${p.filter(x=>['Em conversa','Proposta enviada'].includes(x.status)).length} em negociação</span></div>`,
   `<div class="card kpi"><span>Público estimado</span><b>${(+cfg.publico||0).toLocaleString('pt-BR')}</b><span>${all('time').filter(x=>x.status==='Confirmado').length} pessoas confirmadas no time</span></div>`].join('');
@@ -331,7 +332,6 @@ $('dlg').addEventListener('submit',async e=>{e.preventDefault();if(!cur)return;c
  for(const[f,,t]of S[k].f){const el=$('dlg').elements[f];base[f]=t==='number'?(el.value===''?'':+el.value):el.value.trim()}
  if(k==='ideias'&&base.votos==null)base.votos=0;
  const nid=await save(k,id,base);if(nid===false)return;
- if(k==='parceiros')await autoReceita(nid,base);
  close();});
 $('ov').addEventListener('click',async e=>{
  if(e.target.id==='ov'||e.target.id==='cancel')return close();
@@ -381,6 +381,8 @@ async function enter(session){
  window._in=true;$('login').classList.remove('on');
  $('who').textContent=session.user.email;$('userbox').style.display='flex';
  const{data:ok}=await db.rpc('na_equipe');
+ const{data:adm}=await db.rpc('e_admin');isAdmin=!!adm;
+ document.querySelector('#nav a[href="#financeiro"]').style.display=isAdmin?'':'none';route();
  if(!ok){note('Seu e-mail ('+session.user.email+') ainda não foi liberado. Peça para a coordenação incluir você na equipe.');return}
  note('Carregando…');await loadAll();
  db.channel('itens').on('postgres_changes',{event:'*',schema:'public',table:'itens'},p=>{
